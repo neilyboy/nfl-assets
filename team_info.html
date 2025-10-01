@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFL Team Web Colors Reference</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for better readability and presentation */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        .color-cell {
+            /* Fixed dimensions for uniform size */
+            width: 5rem;
+            height: 3rem; 
+            
+            /* Center the text within the fixed box */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-weight: 600;
+            border-radius: 0.5rem;
+            transition: transform 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+            cursor: pointer;
+            /* Prevent hex code from wrapping */
+            white-space: nowrap; 
+        }
+        .color-cell:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+        /* Style for SVG/Image display in the table */
+        .logo-img, .wordmark-img {
+            max-height: 2.5rem; /* Increased height for better visibility */
+            width: auto;
+            margin: auto;
+            display: block;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <!-- Header Section -->
+    <div class="max-w-6xl mx-auto mb-8 bg-white p-6 rounded-xl shadow-lg">
+        <h1 class="text-4xl font-extrabold text-gray-800 mb-2">NFL Team Web Colors & Assets</h1>
+        <p class="text-lg text-gray-500">A comprehensive list of official team colors, logos, and wordmarks for web development.</p>
+        <p class="mt-4 text-sm text-gray-400">Click on any HEX code swatch to copy it to your clipboard!</p>
+    </div>
+
+    <!-- Color Table Container -->
+    <div class="max-w-6xl mx-auto overflow-x-auto">
+        <table class="min-w-full bg-white rounded-xl shadow-lg divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider sticky left-0 z-10 bg-gray-50 rounded-tl-xl">Team</th>
+                    <!-- New columns for logo and wordmark -->
+                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider text-center">Logo</th>
+                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider text-center">Wordmark</th>
+                    
+                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Primary Color Name</th>
+                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Primary Swatch</th>
+                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Secondary Color Name</th>
+                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Secondary Swatch</th>
+                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider rounded-tr-xl">Accent Color Name</th>
+                    <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider rounded-tr-xl">Accent Swatch</th>
+                </tr>
+            </thead>
+            <tbody id="colorTableBody" class="divide-y divide-gray-200">
+                <!-- Table rows will be inserted here by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Notification Container for Clipboard Copy -->
+    <div id="notification" class="fixed bottom-4 right-4 bg-gray-800 text-white p-3 rounded-xl shadow-xl transition-opacity duration-300 opacity-0 pointer-events-none">
+        Copied to clipboard!
+    </div>
+
+    <script>
+        // NFL Team Color Data
+        const nflColors = [
+            { team: "Arizona Cardinals", colors: [{ name: "Cardinal Red", hex: "#97233F" }, { name: "Black", hex: "#000000" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Atlanta Falcons", colors: [{ name: "Black", hex: "#000000" }, { name: "Red", hex: "#A71930" }, { name: "Silver", hex: "#A5ACAF" }] },
+            { team: "Baltimore Ravens", colors: [{ name: "Purple", hex: "#241773" }, { name: "Black", hex: "#000000" }, { name: "Metallic Gold", hex: "#9E7C0C" }] },
+            { team: "Buffalo Bills", colors: [{ name: "Royal Blue", hex: "#00338D" }, { name: "Red", hex: "#C60C30" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Carolina Panthers", colors: [{ name: "Panther Blue", hex: "#0085CA" }, { name: "Black", hex: "#000000" }, { name: "Silver", hex: "#BFC0BF" }] },
+            { team: "Chicago Bears", colors: [{ name: "Navy Blue", hex: "#0B162A" }, { name: "Orange", hex: "#C83803" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Cincinnati Bengals", colors: [{ name: "Black", hex: "#000000" }, { name: "Orange", hex: "#FB4F14" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Cleveland Browns", colors: [{ name: "Brown", hex: "#311D00" }, { name: "Orange", hex: "#FF3C00" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Dallas Cowboys", colors: [{ name: "Navy Blue", hex: "#041E42" }, { name: "Silver-Green", hex: "#869397" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Denver Broncos", colors: [{ name: "Orange", hex: "#FB4F14" }, { name: "Navy Blue", hex: "#002244" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Detroit Lions", colors: [{ name: "Honolulu Blue", hex: "#0076B6" }, { name: "Silver", hex: "#B0B7BC" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Green Bay Packers", colors: [{ name: "Dark Green", hex: "#203731" }, { name: "Gold", hex: "#FFB612" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Houston Texans", colors: [{ name: "Deep Steel Blue", hex: "#03202F" }, { name: "Battle Red", hex: "#A71930" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Indianapolis Colts", colors: [{ name: "Speed Blue", hex: "#002C5F" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Jacksonville Jaguars", colors: [{ name: "Teal", hex: "#006778" }, { name: "Black", hex: "#000000" }, { name: "Gold", hex: "#9F792C" }] },
+            { team: "Kansas City Chiefs", colors: [{ name: "Red", hex: "#E31837" }, { name: "Gold", hex: "#FFB612" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Las Vegas Raiders", colors: [{ name: "Black", hex: "#000000" }, { name: "Silver", hex: "#A5ACAF" }] },
+            { team: "Los Angeles Chargers", colors: [{ name: "Powder Blue", hex: "#0080C6" }, { name: "Sunshine Gold", hex: "#FFC20E" }, { name: "Navy Blue", hex: "#002244" }] },
+            { team: "Los Angeles Rams", colors: [{ name: "Royal Blue", hex: "#002D72" }, { name: "Sol (Yellow)", hex: "#FFCD00" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Miami Dolphins", colors: [{ name: "Aqua", hex: "#008E97" }, { name: "Orange", hex: "#F26A24" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Minnesota Vikings", colors: [{ name: "Purple", hex: "#4F2683" }, { name: "Gold", hex: "#FFC62F" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "New England Patriots", colors: [{ name: "Nautical Blue", hex: "#002244" }, { name: "Red", hex: "#C60C30" }, { name: "Silver", hex: "#B0B7BC" }] },
+            { team: "New Orleans Saints", colors: [{ name: "Black", hex: "#000000" }, { name: "Old Gold", hex: "#D3BC8D" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "New York Giants", colors: [{ name: "Dark Blue", hex: "#0B2265" }, { name: "Red", hex: "#A71930" }, { name: "Gray", hex: "#A5ACAF" }] },
+            { team: "New York Jets", colors: [{ name: "Gotham Green", hex: "#125740" }, { name: "White", hex: "#FFFFFF" }, { name: "Black", hex: "#000000" }] },
+            { team: "Philadelphia Eagles", colors: [{ name: "Midnight Green", hex: "#004C54" }, { name: "Silver", hex: "#A5ACAF" }, { name: "Black", hex: "#000000" }] },
+            { team: "Pittsburgh Steelers", colors: [{ name: "Black", hex: "#000000" }, { name: "Gold", hex: "#FFB612" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "San Francisco 49ers", colors: [{ name: "Scarlet Red", hex: "#AA0000" }, { name: "Gold", hex: "#B3995D" }, { name: "White", hex: "#FFFFFF" }] },
+            { team: "Seattle Seahawks", colors: [{ name: "College Navy", hex: "#002244" }, { name: "Action Green", hex: "#69BE28" }, { name: "Wolf Gray", hex: "#A5ACAF" }] },
+            { team: "Tampa Bay Buccaneers", colors: [{ name: "Buccaneer Red", hex: "#D50A0A" }, { name: "Pewter", hex: "#34302B" }, { name: "Black", hex: "#000000" }] },
+            { team: "Tennessee Titans", colors: [{ name: "Titans Blue", hex: "#4B92DB" }, { name: "Navy", hex: "#0C2340" }, { name: "Red", hex: "#C8102E" }] },
+            { team: "Washington Commanders", colors: [{ name: "Burgundy", hex: "#5A1414" }, { name: "Gold", hex: "#FFB612" }, { name: "White", hex: "#FFFFFF" }] }
+        ];
+
+        // Function to determine text color for contrast
+        function getTextColor(hex) {
+            // Convert hex to RGB
+            const r = parseInt(hex.substring(1, 3), 16);
+            const g = parseInt(hex.substring(3, 5), 16);
+            const b = parseInt(hex.substring(5, 7), 16);
+
+            // Calculate luminance using W3C formula
+            const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+            // Use black text for light colors (luminance > 0.5), otherwise use white
+            return luminance > 0.5 ? 'text-gray-900' : 'text-white';
+        }
+
+        // Function to copy text to clipboard and show notification
+        function copyToClipboard(text) {
+            // Use document.execCommand('copy') as navigator.clipboard.writeText() is often blocked in iframes
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            // Show notification
+            const notification = document.getElementById('notification');
+            notification.classList.remove('opacity-0', 'pointer-events-none');
+            notification.classList.add('opacity-100');
+            setTimeout(() => {
+                notification.classList.remove('opacity-100');
+                notification.classList.add('opacity-0', 'pointer-events-none');
+            }, 1500);
+        }
+
+        // Function to render the table
+        function renderTable() {
+            const tableBody = document.getElementById('colorTableBody');
+            tableBody.innerHTML = ''; // Clear existing rows
+
+            nflColors.forEach((teamData) => {
+                const row = document.createElement('tr');
+                row.classList.add('hover:bg-gray-100', 'transition-colors', 'duration-150');
+
+                // 1. Team Name Cell (Sticky on the left for easy reading)
+                const teamCell = document.createElement('td');
+                teamCell.classList.add('px-4', 'py-4', 'whitespace-nowrap', 'text-sm', 'font-medium', 'text-gray-900', 'sticky', 'left-0', 'bg-white', 'hover:bg-gray-100', 'z-10');
+                teamCell.textContent = teamData.team;
+                row.appendChild(teamCell);
+
+                // Sanitize name for file paths (e.g., "New York Giants" -> "New_York_Giants")
+                const sanitizedName = teamData.team.replace(/\s/g, '_');
+                const logoPath = `team_logos/${sanitizedName}_logo.svg`;
+                const wordmarkPath = `team_wordmarks/${sanitizedName}_wordmark.svg`;
+
+                // 2. Logo Cell
+                const logoCell = document.createElement('td');
+                logoCell.classList.add('px-4', 'py-2', 'text-center');
+                // Note: The onerror handler provides a fallback image since the SVGs aren't present.
+                logoCell.innerHTML = `<img src="${logoPath}" alt="${teamData.team} Logo" class="logo-img h-10 w-auto mx-auto" onerror="this.onerror=null; this.src='https://placehold.co/40x40/f0f0f0/999999?text=Logo'">`;
+                row.appendChild(logoCell);
+
+                // 3. Wordmark Cell
+                const wordmarkCell = document.createElement('td');
+                wordmarkCell.classList.add('px-4', 'py-2', 'text-center');
+                // Note: The onerror handler provides a fallback image since the SVGs aren't present.
+                wordmarkCell.innerHTML = `<img src="${wordmarkPath}" alt="${teamData.team} Wordmark" class="wordmark-img h-10 w-auto mx-auto" onerror="this.onerror=null; this.src='https://placehold.co/100x40/f0f0f0/999999?text=Wordmark'">`;
+                row.appendChild(wordmarkCell);
+
+
+                // 4. Dynamically create cells for up to three colors
+                for (let i = 0; i < 3; i++) {
+                    const color = teamData.colors[i];
+
+                    // Color Name Cell (Whitespace nowrap removed to allow wrapping)
+                    const nameCell = document.createElement('td');
+                    // Removed 'whitespace-nowrap' here!
+                    nameCell.classList.add('px-4', 'py-4', 'text-sm', 'text-gray-500'); 
+                    nameCell.textContent = color ? color.name : '-';
+                    row.appendChild(nameCell);
+
+                    // Color Swatch Cell
+                    const swatchCell = document.createElement('td');
+                    swatchCell.classList.add('px-4', 'py-2');
+                    
+                    if (color) {
+                        const colorDiv = document.createElement('div');
+                        colorDiv.classList.add('color-cell', 'shadow-md');
+                        colorDiv.style.backgroundColor = color.hex;
+                        colorDiv.textContent = color.hex;
+                        colorDiv.classList.add(getTextColor(color.hex));
+                        
+                        // Add click handler to copy the hex code
+                        colorDiv.onclick = () => copyToClipboard(color.hex);
+                        
+                        swatchCell.appendChild(colorDiv);
+                    } else {
+                        swatchCell.textContent = 'N/A';
+                        swatchCell.classList.add('text-gray-400');
+                    }
+                    row.appendChild(swatchCell);
+                }
+
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Render the table when the window loads
+        window.onload = renderTable;
+    </script>
+</body>
+</html>
